@@ -1,28 +1,24 @@
+# Use latest Ubuntu LTS
 FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Update base system and install essential packages
-RUN apt update && apt upgrade -y && \
-    apt install -y \
+# Update and install required packages
+RUN apt-get update && \
+    apt-get install -y \
+    shellinabox \
+    sudo \
     curl \
     wget \
-    ca-certificates \
-    gnupg \
-    lsb-release \
-    net-tools \
-    unzip \
-    htop \
-    openssh-client \
-    tzdata && \
-    apt clean && \
-    rm -rf /var/lib/apt/lists/*
+    ca-certificates && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
-# Set timezone
-RUN ln -sf /usr/share/zoneinfo/UTC /etc/localtime
+# Set root password (used only by shellinabox web login)
+RUN echo "root:root" | chpasswd
 
-# Set working directory
-WORKDIR /app
+# Expose ShellInABox web terminal port
+EXPOSE 4200
 
-# Default command
-CMD ["bash"]
+# Start ShellInABox (NO systemd)
+CMD ["/usr/bin/shellinaboxd", "-t", "-s", "/:LOGIN"]
